@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 
+const API_URL = import.meta.env.VITE_API_URL || '';
+
 const AddToolForm = ({ onToolAdded }) => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -12,20 +14,24 @@ const AddToolForm = ({ onToolAdded }) => {
     setSubmitMessage('');
 
     try {
-      const response = await fetch('/api/tools', {
+      const response = await fetch(`${API_URL}/api/tools`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, description }),
+        body: JSON.stringify({ name: name.trim(), description: description.trim() }),
       });
 
-      if (response.ok) {
-        setSubmitMessage('✅ Tool listed successfully!');
-        setName('');
-        setDescription('');
-        onToolAdded();
+      if (!response.ok) {
+        const errorBody = await response.json().catch(() => ({}));
+        throw new Error(errorBody.message || 'Unable to list tool.');
       }
+
+      setSubmitMessage('✅ Tool listed successfully!');
+      setName('');
+      setDescription('');
+      onToolAdded();
     } catch (error) {
-      setSubmitMessage('❌ Error listing tool.');
+      console.error('Error listing tool:', error);
+      setSubmitMessage(`❌ ${error.message}`);
     } finally {
       setIsSubmitting(false);
     }
@@ -59,7 +65,7 @@ const AddToolForm = ({ onToolAdded }) => {
         </div>
 
         {submitMessage && (
-          <p className="submit-msg">{submitMessage}</p>
+          <p className="submit-msg" role="status">{submitMessage}</p>
         )}
 
         <button type="submit" disabled={isSubmitting} className="submit-btn">
@@ -71,3 +77,4 @@ const AddToolForm = ({ onToolAdded }) => {
 };
 
 export default AddToolForm;
+
