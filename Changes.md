@@ -84,9 +84,13 @@ The API health check is available at `GET /health`. The core API endpoints are:
 | `POST` | `/api/tools` | Create a tool with `name` and `description` |
 | `PATCH` | `/api/tools/:id` | Set or toggle `isAvailable` |
 
-## 5. Deployment Links
+## 5. Deployment and Submission Links
 
-- **Frontend Deployment Link:** To be added after deployment.
-- **Backend Deployment Link:** To be added after deployment.
-- **Google Drive Video Link:** To be added after recording and upload.
+No Vercel, Netlify, Render, Railway, Neon, or Supabase credentials were available in the execution environment, and no PostgreSQL service was available locally. The code is deployment-ready through `VITE_API_URL`, `PORT`, `FRONTEND_URL`, the `/health` endpoint, and the documented Prisma setup, but no fabricated cloud deployment URL is included.
+
+- **Frontend Deployment Link:** Not provisioned because hosting credentials were unavailable.
+- **Backend Deployment Link:** Not provisioned because PostgreSQL and hosting credentials were unavailable.
+- **Public Repository:** https://github.com/syedtalhas121-Kalvium/community-tool-library-mvp
+- **Pull Request:** https://github.com/syedtalhas121-Kalvium/community-tool-library-mvp/pull/1
+- **Google Drive Video Link:** https://drive.google.com/file/d/1GiocYyKO3ZS2iWjsQ76p3Tae8jQK2boI/view?usp=sharing
 
