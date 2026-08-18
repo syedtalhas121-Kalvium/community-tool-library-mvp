@@ -1,35 +1,30 @@
 import React, { useState } from 'react';
 
+const API_URL = import.meta.env.VITE_API_URL || '';
+
 const ToolCard = ({ tool, onUpdate }) => {
   const [borrowError, setBorrowError] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  // MAJOR FRONTEND BUG 3: Stale Closures / Race Conditions
-  // The handleBorrow function doesn't use the 'id' correctly from the prop, 
-  // and it ignores the returned data from the server, instead assuming the local state is always right.
   const handleBorrow = async () => {
     setBorrowError(false);
     setIsLoading(true);
-    
+
     try {
-      // BUG 2 (Existing): Wrong endpoint
-      const response = await fetch(`/api/tool/${tool.id}`, { method: 'PATCH' });
-      
-      if (response.ok) {
-        const updatedFromDB = await response.json();
-        
-        // MAJOR FRONTEND BUG 4: Logic Error - Incorrect Toggle
-        // Instead of passing the updated tool from the DB, we create a broken object locally.
-        const brokenUpdate = {
-          ...tool,
-          isAvailable: tool.isAvailable // This doesn't actually toggle!
-        };
-        
-        onUpdate(brokenUpdate);
-      } else {
-        setBorrowError(true);
+      const response = await fetch(`${API_URL}/api/tools/${tool.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isAvailable: !tool.isAvailable }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Unable to update tool (${response.status})`);
       }
+
+      const updatedTool = await response.json();
+      onUpdate(updatedTool);
     } catch (error) {
+      console.error('Error updating tool:', error);
       setBorrowError(true);
     } finally {
       setIsLoading(false);
@@ -52,17 +47,18 @@ const ToolCard = ({ tool, onUpdate }) => {
 
       <div className="tool-actions">
         <button
+          type="button"
           onClick={handleBorrow}
           disabled={isLoading}
           className={tool.isAvailable ? 'borrow-btn' : 'return-btn'}
         >
-          {isLoading ? '...' : tool.isAvailable ? 'Borrow' : 'Return'}
+          {isLoading ? 'Updating...' : tool.isAvailable ? 'Borrow' : 'Return'}
         </button>
       </div>
 
       {borrowError && (
-        <div className="borrow-error">
-          ⚠️ Action failed. Server returned an error.
+        <div className="borrow-error" role="alert">
+          ⚠️ Action failed. Please try again.
         </div>
       )}
     </div>
@@ -70,3 +66,4 @@ const ToolCard = ({ tool, onUpdate }) => {
 };
 
 export default ToolCard;
+
